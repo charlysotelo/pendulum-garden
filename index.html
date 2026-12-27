@@ -4,130 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Double pendulum garden</title>
-<meta name="claude:search" content="An interactive simulation of many double pendulums released from almost the same starting angles, drawn in a spectrum of colours on a dark field, that swing together at first and then fan out into chaos. Drag on the field to pick a starting pose and change the number of pendulums, the starting gap, gravity and speed. A log chart shows the gap between pendulums growing exponentially, and a readout shows the energy drift of the RK4 integrator. Also called a chaos demo or butterfly effect toy.">
+<meta name="claude:search" content="An interactive simulation of many double pendulums released from almost the same starting angles, drawn in a green to blue gradient, that swing together at first and then fan out into chaos. Drag on the field to pick a starting pose and change the number of pendulums, the starting gap, gravity and speed. A log chart shows the gap between pendulums growing exponentially, and a readout shows the energy drift of the RK4 integrator. Light and dark themes with a green accent. Also called a chaos demo or butterfly effect toy.">
+<meta name="description" content="A hundred double pendulums started a hair apart, fanning out into chaos. RK4 in the browser.">
+<meta name="theme-color" content="#090d10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7f2" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d10'/%3E%3Cg fill='%234ade80'%3E%3Ccircle cx='12' cy='38' r='3.2'/%3E%3Ccircle cx='22' cy='29' r='3.2'/%3E%3Ccircle cx='32' cy='25' r='3.2'/%3E%3Ccircle cx='42' cy='29' r='3.2'/%3E%3Ccircle cx='52' cy='38' r='3.2'/%3E%3Ccircle cx='17' cy='47' r='2.4' opacity='.55'/%3E%3Ccircle cx='32' cy='41' r='2.4' opacity='.55'/%3E%3Ccircle cx='47' cy='47' r='2.4' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+  /* Same saved theme as charlysotelo.github.io (same origin), applied before first paint. */
+  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
-:root{color-scheme:dark;--bg:#140f1b;--panel:#1e1729;--line:#382d48;--ink:#f3eef8;--mute:#b9aec8;--acc:#ff7a5c;--field:#0d0912}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
-h1{font-size:clamp(32px,5vw,52px)}
-h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
-h3{font-size:19px;margin-bottom:8px}
-p{margin:0 0 12px}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
-header{padding-block:clamp(20px,3vw,40px) 18px}
-.lede{color:var(--mute);margin:10px 0 0;max-width:62ch;font-size:17px}
-.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start;padding-bottom:clamp(28px,4vw,56px)}
+/* ---------- Theme tokens (match charlysotelo.github.io) ---------- */
+:root{color-scheme:light;--bg:#f5f7f2;--bg-alt:#ebefe6;--card:#fff;--line:#d6ddd1;--ink:#0c1512;--muted:#4b5a52;--accent:#0f7a3d;--accent-soft:rgba(15,122,61,.1);--on-accent:#fff;--shadow:0 1px 2px rgba(12,21,18,.06),0 10px 30px -12px rgba(12,21,18,.18);--radius:18px;--display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#090d10;--bg-alt:#0e1418;--card:#11191e;--line:#1f2b31;--ink:#e7efe9;--muted:#9aaba2;--accent:#4ade80;--accent-soft:rgba(74,222,128,.12);--on-accent:#04230f;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -18px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#090d10;--bg-alt:#0e1418;--card:#11191e;--line:#1f2b31;--ink:#e7efe9;--muted:#9aaba2;--accent:#4ade80;--accent-soft:rgba(74,222,128,.12);--on-accent:#04230f;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -18px rgba(0,0,0,.7)}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.6vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1.02;max-width:18ch}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:600;margin-bottom:22px}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+p{margin:0 0 1em}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--accent) 55%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+a:hover{color:var(--accent)}
+ul{list-style:none;margin:0;padding:0}
+svg{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:var(--on-accent)}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+/* ---------- Site header (same brand and toggle as the home page) ---------- */
+.site{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.site-in{display:flex;align-items:center;gap:12px;height:68px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 17px/1 var(--display);text-decoration:none;margin-right:auto}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:radial-gradient(circle at 30% 60%,var(--accent) 0 2.2px,transparent 2.6px),radial-gradient(circle at 50% 42%,var(--accent) 0 2.2px,transparent 2.6px),radial-gradient(circle at 70% 60%,var(--accent) 0 2.2px,transparent 2.6px),var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
+.back:hover{color:var(--ink);background:var(--accent-soft)}
+.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){.brand>span:last-child{display:none}}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i-moon{display:none}
+:root[data-theme="light"] .i-sun{display:none}:root[data-theme="light"] .i-moon{display:block}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .i-sun{display:none}:root:not([data-theme]) .i-moon{display:block}}
+
+/* ---------- Intro ---------- */
+.intro{padding:clamp(32px,5vw,64px) 0 clamp(20px,3vw,32px)}
+.kind{font:500 14px/1.3 var(--display);color:var(--accent);margin-bottom:14px}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:56ch;margin:20px 0 0}
+
+/* ---------- Simulation ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start;padding-bottom:clamp(56px,8vw,96px)}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
-.field{position:relative;background:var(--field);border-radius:18px;aspect-ratio:1;max-height:min(80vh,780px);width:100%;overflow:hidden;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 0 1px var(--line)}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+.field{position:relative;aspect-ratio:1;max-height:min(80vh,780px);width:100%;overflow:hidden;touch-action:none;cursor:crosshair}
 @media(max-width:860px){.field{max-height:68vh}}
 .field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hint{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;margin-bottom:14px}
-.stat span{display:block;font-size:13px;color:var(--mute)}
-.stat b{display:block;font:700 clamp(20px,4.6vw,27px)/1.15 "Space Grotesk",Inter,sans-serif;white-space:nowrap}
-.chart{background:var(--panel);border-radius:14px;padding:12px 12px 8px;margin-bottom:16px}
-.chart p{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.hint{position:absolute;left:16px;bottom:12px;margin:0;font-size:13px;color:var(--muted);pointer-events:none}
+.panel{display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;padding:18px 20px}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font:600 clamp(20px,4.4vw,26px)/1.15 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.chart{padding:14px 14px 10px}
+.chart p{font-size:13px;color:var(--muted);margin:8px 4px 0}
 #ch{width:100%;height:160px;display:block}
+.ctls{padding:16px 20px 12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
-button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#play{background:var(--acc);border-color:var(--acc);color:#1a0d0a;min-width:96px}
-.ctls{display:grid;gap:4px}
+.btn{display:inline-flex;align-items:center;gap:.5em;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);font:600 15px/1 var(--body);cursor:pointer;transition:transform .2s,border-color .2s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);min-width:96px;justify-content:center}
+.btn.sm{font-size:14px;padding:0 13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.group{font-size:13px;color:var(--muted);margin:10px 0 6px}
 label{display:block;padding:6px 0}
-label .top{display:flex;justify-content:space-between;gap:8px;font-size:15px}
-label output{color:var(--mute);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--acc)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
-.chips button{font-size:14px;padding:0 12px}
-.small{font-size:13px;color:var(--mute)}
-.explain{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,56px)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(18px,3vw,36px)}
-.cols p{color:var(--mute);max-width:68ch}
-pre{overflow-x:auto;background:var(--panel);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.6;color:var(--ink);margin:6px 0 12px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+label .top{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
+label output{color:var(--muted);font:400 13.5px/1.6 var(--mono)}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--accent)}
+
+/* ---------- Explainer ---------- */
+.band{padding:clamp(56px,8vw,104px) 0;background:var(--bg-alt);border-block:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols .card{padding:24px}
+.cols p{color:var(--muted);font-size:15.5px}
+.cols p:last-child{margin-bottom:0}
+.eq{margin-top:18px;padding:22px 24px}
+.eq h3{margin-bottom:12px}
+pre{overflow-x:auto;margin:0;font:400 13.5px/1.7 var(--mono);color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags li{font:400 12.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:8px}
+
+/* ---------- Footer ---------- */
+.foot{padding:28px 0;font-size:14px;color:var(--muted)}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+.foot p{margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="wrap">
-<h1>Double pendulum garden</h1>
-<p class="lede">A hundred double pendulums let go from almost the same angle, each a millionth of a radian apart. They swing as one for several seconds, then the tiny gap takes over.</p>
+<header class="site">
+  <div class="wrap site-in">
+    <a class="brand" href="https://charlysotelo.github.io/" aria-label="Charly Sotelo, home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Charly Sotelo</span>
+    </a>
+    <a class="back" href="https://charlysotelo.github.io/#explorations">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span>All projects</span>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
+    </button>
+  </div>
 </header>
 
-<main class="wrap stage">
-<div class="field" id="field">
-<canvas id="cv" aria-label="Animated double pendulums. Drag to set the starting pose."></canvas>
-<div class="hint">Drag on the field to pick a starting pose</div>
-</div>
+<main>
+<section class="wrap intro">
+  <p class="kind">Interactive explainer · Physics · Chaos</p>
+  <h1>Double pendulum garden</h1>
+  <p class="lede">A hundred double pendulums let go from almost the same angle, each a millionth of a radian apart. They swing as one for several seconds, then the tiny gap takes over.</p>
+</section>
 
-<aside>
-<div class="stats">
-<div class="stat"><span>Time</span><b id="st-t">0.0 s</b></div>
-<div class="stat"><span>Fanned out at</span><b id="st-f">not yet</b></div>
-<div class="stat"><span>Energy drift</span><b id="st-e">0</b></div>
-</div>
+<section class="wrap stage" aria-label="Simulation">
+  <div class="card field" id="field">
+    <canvas id="cv" aria-label="Animated double pendulums. Drag to set the starting pose."></canvas>
+    <p class="hint">Drag on the field to pick a starting pose</p>
+  </div>
 
-<div class="chart">
-<canvas id="ch" aria-label="Log chart of the mean gap between pendulums over time"></canvas>
-<p>Mean distance of the lower bobs from the middle pendulum, on a log scale. A straight climb means exponential growth. Now: <span id="st-d">0</span></p>
-</div>
+  <div class="panel">
+    <div class="card stats">
+      <div class="stat"><span>Time</span><b id="st-t">0.0 s</b></div>
+      <div class="stat"><span>Fanned out at</span><b id="st-f">not yet</b></div>
+      <div class="stat"><span>Energy drift</span><b id="st-e">0</b></div>
+    </div>
 
-<div class="row">
-<button id="play" type="button">Pause</button>
-<button id="reset" type="button">Restart</button>
-</div>
-<div class="chips" aria-label="Starting poses">
-<button type="button" data-p="25,10">Orderly swing</button>
-<button type="button" data-p="90,90">Arms level</button>
-<button type="button" data-p="130,-20">Classic</button>
-<button type="button" data-p="176,178">Near upright</button>
-<button type="button" data-p="rand">Random pose</button>
-</div>
+    <div class="card chart">
+      <canvas id="ch" aria-label="Log chart of the mean gap between pendulums over time"></canvas>
+      <p>Mean distance of the lower bobs from the middle pendulum, on a log scale. A straight climb means exponential growth. Now: <span id="st-d">0</span></p>
+    </div>
 
-<div class="ctls">
-<label for="n"><span class="top">Pendulums <output id="o-n"></output></span><input id="n" type="range" min="2" max="400" step="1"></label>
-<label for="sp"><span class="top">Gap between neighbours <output id="o-sp"></output></span><input id="sp" type="range" min="-12" max="-2" step="0.25"></label>
-<label for="a1"><span class="top">Upper arm start <output id="o-a1"></output></span><input id="a1" type="range" min="-180" max="180" step="1"></label>
-<label for="a2"><span class="top">Lower arm start <output id="o-a2"></output></span><input id="a2" type="range" min="-180" max="180" step="1"></label>
-<label for="g"><span class="top">Gravity <output id="o-g"></output></span><input id="g" type="range" min="1" max="25" step="0.01"></label>
-<div class="chips" aria-label="Gravity presets">
-<button type="button" data-g="1.62">Moon</button>
-<button type="button" data-g="3.71">Mars</button>
-<button type="button" data-g="9.81">Earth</button>
-<button type="button" data-g="24.79">Jupiter</button>
-</div>
-<label for="spd"><span class="top">Playback speed <output id="o-spd"></output></span><input id="spd" type="range" min="0.1" max="3" step="0.05"></label>
-<label for="tr"><span class="top">Trail length <output id="o-tr"></output></span><input id="tr" type="range" min="0" max="120" step="1"></label>
-</div>
-</aside>
-</main>
+    <div class="card ctls">
+      <div class="row">
+        <button class="btn primary" id="play" type="button">Pause</button>
+        <button class="btn" id="reset" type="button">Restart</button>
+      </div>
+      <p class="group">Starting pose</p>
+      <div class="chips">
+        <button class="btn sm" type="button" data-p="25,10">Orderly swing</button>
+        <button class="btn sm" type="button" data-p="90,90">Arms level</button>
+        <button class="btn sm" type="button" data-p="130,-20">Classic</button>
+        <button class="btn sm" type="button" data-p="176,178">Near upright</button>
+        <button class="btn sm" type="button" data-p="rand">Random</button>
+      </div>
+      <label for="n"><span class="top">Pendulums <output id="o-n"></output></span><input id="n" type="range" min="2" max="400" step="1"></label>
+      <label for="sp"><span class="top">Gap between neighbours <output id="o-sp"></output></span><input id="sp" type="range" min="-12" max="-2" step="0.25"></label>
+      <label for="a1"><span class="top">Upper arm start <output id="o-a1"></output></span><input id="a1" type="range" min="-180" max="180" step="1"></label>
+      <label for="a2"><span class="top">Lower arm start <output id="o-a2"></output></span><input id="a2" type="range" min="-180" max="180" step="1"></label>
+      <label for="g"><span class="top">Gravity <output id="o-g"></output></span><input id="g" type="range" min="1" max="25" step="0.01"></label>
+      <div class="chips">
+        <button class="btn sm" type="button" data-g="1.62">Moon</button>
+        <button class="btn sm" type="button" data-g="3.71">Mars</button>
+        <button class="btn sm" type="button" data-g="9.81">Earth</button>
+        <button class="btn sm" type="button" data-g="24.79">Jupiter</button>
+      </div>
+      <label for="spd"><span class="top">Playback speed <output id="o-spd"></output></span><input id="spd" type="range" min="0.1" max="3" step="0.05"></label>
+      <label for="tr"><span class="top">Trail length <output id="o-tr"></output></span><input id="tr" type="range" min="0" max="120" step="1"></label>
+    </div>
+  </div>
+</section>
 
-<section class="explain wrap">
-<h2>Same physics, wildly different endings</h2>
-<div class="cols">
-<div>
-<h3>Why a millionth of a radian matters</h3>
-<p>A double pendulum is fully deterministic: press Restart and the exact same dance replays. But for most starting poses, any difference between two runs grows roughly exponentially. On the log chart that shows up as a straight climb, until the bobs are scattered around the whole circle and the line levels off.</p>
-<p>That is what chaos means here. It isn't randomness. It's that you would need to know the starting angle to impossible precision to predict where the pendulum will be a minute later.</p>
-</div>
-<div>
-<h3>Not every start is chaotic</h3>
-<p>Try Orderly swing. With little energy, the motion stays close to two coupled, nearly regular oscillations, and the gap grows slowly instead of exploding. Raise the arms toward Arms level or Near upright and the order breaks down within seconds.</p>
-<p>Gravity only sets the time scale: on the Moon the same story plays out more slowly, on Jupiter faster.</p>
-</div>
-<div>
-<h3>How it's computed</h3>
-<p>Two 1 m massless rods, two 1 kg bobs, no friction. Each pendulum is stepped with classic fourth-order Runge–Kutta at a fixed 1 ms step, independent of the frame rate, so a slow device shows the same motion, only slower. Angles are measured from straight down.</p>
-<p>RK4 doesn't conserve energy exactly, so the drift readout shows the worst relative error across all pendulums. At this step size it stays far too small to see. Doubles resolve angles down to about 10⁻¹⁵ rad, so even the smallest gap here is real.</p>
-</div>
-</div>
-<h3 style="margin-top:18px">Equations of motion</h3>
+<section class="band" aria-labelledby="ex-title">
+  <div class="wrap">
+    <h2 id="ex-title">Same physics, wildly different endings</h2>
+    <div class="cols">
+      <article class="card">
+        <h3>Why a millionth of a radian matters</h3>
+        <p>A double pendulum is fully deterministic: press Restart and the exact same dance replays. But for most starting poses, any difference between two runs grows roughly exponentially. On the log chart that shows up as a straight climb, until the bobs are scattered around the whole circle and the line levels off.</p>
+        <p>That is what chaos means here. It isn't randomness. It's that you would need to know the starting angle to impossible precision to predict where the pendulum will be a minute later.</p>
+      </article>
+      <article class="card">
+        <h3>Not every start is chaotic</h3>
+        <p>Try Orderly swing. With little energy, the motion stays close to two coupled, nearly regular oscillations, and the gap grows slowly instead of exploding. Raise the arms toward Arms level or Near upright and the order breaks down within seconds.</p>
+        <p>Gravity only sets the time scale: on the Moon the same story plays out more slowly, on Jupiter faster.</p>
+      </article>
+      <article class="card">
+        <h3>How it's computed</h3>
+        <p>Two 1 m massless rods, two 1 kg bobs, no friction. Each pendulum is stepped with classic fourth-order Runge–Kutta at a fixed 1 ms step, independent of the frame rate, so a slow device shows the same motion, only slower. Angles are measured from straight down.</p>
+        <p>RK4 doesn't conserve energy exactly, so the drift readout shows the worst relative error across all pendulums. At this step size it stays far too small to see. Doubles resolve angles down to about 10⁻¹⁵ rad, so even the smallest gap here is real.</p>
+      </article>
+    </div>
+    <div class="card eq">
+      <h3>Equations of motion</h3>
 <pre><code>Δ = θ₁ − θ₂,   D = 2m₁ + m₂ − m₂·cos 2Δ
 
 θ₁'' = [ −g(2m₁+m₂) sin θ₁ − m₂g sin(θ₁ − 2θ₂)
@@ -138,7 +213,18 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 E = ½(m₁+m₂) l₁² ω₁² + ½ m₂ l₂² ω₂² + m₂ l₁ l₂ ω₁ ω₂ cos Δ
     − (m₁+m₂) g l₁ cos θ₁ − m₂ g l₂ cos θ₂</code></pre>
+      <ul class="tags"><li>JavaScript</li><li>Canvas</li><li>RK4</li><li>Chaos</li></ul>
+    </div>
+  </div>
 </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>© 2026 Charly Sotelo</p>
+    <p>Single HTML file, no libraries. <a href="https://github.com/charlysotelo/pendulum-garden">Source on GitHub</a></p>
+  </div>
+</footer>
 
 <script>
 {
@@ -146,13 +232,35 @@ const $=id=>document.getElementById(id);
 const L1=1,L2=1,M1=1,M2=1,H=0.001,TL=120,B=6,DEG=Math.PI/180;
 const P={n:100,sp:-6,a1:130,a2:-20,g:9.81,spd:1,tr:60};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const darkQ=matchMedia('(prefers-color-scheme: dark)');
+const root=document.documentElement;
 let N=0,G=9.81,t1,t2,w1,w2,E0,trail,col=[],head=0,cnt=0,simT=0,acc=0,running=!reduce,fanT=null,samples=[],nextS=0,drag=false,maxDrift=0,gap=0,ref=0,ra=0,rb=0,frameNo=0;
+let TH={dark:true,ink:'#e7efe9',muted:'#9aaba2',line:'#1f2b31',accent:'#4ade80'};
 
 const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
 const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
-const sci=x=>{if(!(x>0))return '0';const e=Math.floor(Math.log10(x)),m=x/10**e;let ms=m.toFixed(1);if(ms==='10.0')return '1.0 × 10'+sup(e+1);return ms+' × 10'+sup(e)};
+const sci=x=>{if(!(x>0))return '0';const e=Math.floor(Math.log10(x)),m=x/10**e;const ms=m.toFixed(1);if(ms==='10.0')return '1.0 × 10'+sup(e+1);return ms+' × 10'+sup(e)};
 const len=x=>x>=0.01?x.toFixed(2)+' m':sci(x)+' m';
 
+/* ---- Theme: same toggle and storage key as the home page ---- */
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':darkQ.matches;
+function readTheme(){
+  const cs=getComputedStyle(root),v=k=>cs.getPropertyValue(k).trim();
+  TH={dark:isDark(),ink:v('--ink'),muted:v('--muted'),line:v('--line'),accent:v('--accent')};
+  const l=TH.dark?62:36,s=TH.dark?80:85;
+  col=[];for(let i=0;i<N;i++)col.push(`hsl(${130+105*i/Math.max(1,N-1)} ${s}% ${l}%)`);
+  $('themeBtn').setAttribute('aria-label',TH.dark?'Switch to light theme':'Switch to dark theme');
+  draw();drawChart();
+}
+$('themeBtn').addEventListener('click',()=>{
+  const next=isDark()?'light':'dark';root.dataset.theme=next;
+  try{localStorage.setItem('theme',next)}catch(_){}
+  readTheme();
+});
+darkQ.addEventListener('change',readTheme);
+new MutationObserver(readTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---- Physics ---- */
 function accel(a,b,p,q){
   const d=a-b,s=Math.sin(d),c=Math.cos(d),den=2*M1+M2-M2*Math.cos(2*d);
   ra=(-G*(2*M1+M2)*Math.sin(a)-M2*G*Math.sin(a-2*b)-2*s*M2*(q*q*L2+p*p*L1*c))/(L1*den);
@@ -182,9 +290,8 @@ function init(){
   const st=10**P.sp,mid=(N-1)/2;
   for(let i=0;i<N;i++){t1[i]=P.a1*DEG;t2[i]=P.a2*DEG+(i-mid)*st;E0[i]=energy(t1[i],t2[i],0,0)}
   ref=Math.round(mid);
-  col=[];for(let i=0;i<N;i++)col.push(`hsl(${(190+200*i/(N-1))%360} 88% 64%)`);
   trail=new Float32Array(N*TL*2);head=0;cnt=0;simT=0;acc=0;fanT=null;samples=[];nextS=0;maxDrift=0;
-  pushTrail();measure();record();draw();drawChart();stats();
+  pushTrail();measure();record();readTheme();stats();
 }
 function pushTrail(){
   for(let i=0;i<N;i++){
@@ -209,6 +316,7 @@ function record(){
   if(samples.length>3000)samples=samples.filter((_,i)=>i%2===0);
 }
 
+/* ---- Drawing ---- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=1,Hh=1,dpr=1,S=1,ox=0,oy=0;
 function size(){
   const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width||1;Hh=r.height||1;
@@ -216,20 +324,20 @@ function size(){
   S=Math.min(W,Hh)/(2*(L1+L2))*0.92;ox=W/2;oy=Hh/2;draw();
 }
 function draw(){
-  if(!t1)return;
+  if(!t1||col.length!==N)return;
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,Hh);
-  cx.globalAlpha=1;cx.strokeStyle='rgba(243,238,248,.09)';cx.lineWidth=1;
+  cx.globalAlpha=1;cx.strokeStyle=TH.line;cx.lineWidth=1;
   cx.beginPath();cx.arc(ox,oy,S*(L1+L2),0,Math.PI*2);cx.stroke();
-  cx.beginPath();cx.arc(ox,oy,S*L1,0,Math.PI*2);cx.stroke();
+  cx.setLineDash([3,5]);cx.beginPath();cx.arc(ox,oy,S*L1,0,Math.PI*2);cx.stroke();cx.setLineDash([]);
   cx.lineCap='round';cx.lineJoin='round';
-  const tl=Math.min(cnt,P.tr);
+  const tl=Math.min(cnt,P.tr),ta=TH.dark?0.8:0.7;
   if(tl>2){
     cx.lineWidth=1.5;
     for(let i=0;i<N;i++){
       cx.strokeStyle=col[i];const base=i*TL*2;
       for(let k=0;k<B;k++){
         const j0=Math.floor(k*(tl-1)/B),j1=Math.floor((k+1)*(tl-1)/B);if(j1<=j0)continue;
-        cx.globalAlpha=0.8*((k+1)/B)**1.6;cx.beginPath();
+        cx.globalAlpha=ta*((k+1)/B)**1.6;cx.beginPath();
         for(let j=j0;j<=j1;j++){const o=base+((head-tl+j+TL)%TL)*2,x=ox+trail[o]*S,y=oy+trail[o+1]*S;if(j===j0)cx.moveTo(x,y);else cx.lineTo(x,y)}
         cx.stroke();
       }
@@ -249,7 +357,7 @@ function draw(){
     cx.beginPath();cx.arc(xs[i*4],xs[i*4+1],2,0,Math.PI*2);cx.fill();
     cx.beginPath();cx.arc(xs[i*4+2],xs[i*4+3],r2,0,Math.PI*2);cx.fill();
   }
-  cx.fillStyle='#f3eef8';cx.beginPath();cx.arc(ox,oy,4,0,Math.PI*2);cx.fill();
+  cx.fillStyle=TH.ink;cx.beginPath();cx.arc(ox,oy,4,0,Math.PI*2);cx.fill();
 }
 
 const ch=$('ch'),cc=ch.getContext('2d');
@@ -260,16 +368,16 @@ function drawChart(){
   const pl=50,pr=8,pt=8,pb=22,tMax=Math.max(20,Math.ceil(simT/10)*10);
   let lo=-6;for(const s of samples)if(s[1]<lo)lo=s[1];lo=Math.max(-16,Math.floor(lo)-1);const hi=1;
   const X=t=>pl+(w-pl-pr)*t/tMax,Y=v=>pt+(h-pt-pb)*(hi-v)/(hi-lo);
-  cc.font='12px Inter,system-ui,sans-serif';cc.textBaseline='middle';cc.lineWidth=1;
+  cc.font='12px "JetBrains Mono",ui-monospace,monospace';cc.textBaseline='middle';cc.lineWidth=1;
   const dv=hi-lo>10?4:2;
-  for(let v=0;v>=lo;v-=dv){cc.strokeStyle='rgba(243,238,248,.08)';cc.beginPath();cc.moveTo(pl,Y(v));cc.lineTo(w-pr,Y(v));cc.stroke();cc.fillStyle='#b9aec8';cc.textAlign='right';cc.fillText(v===0?'1 m':'10'+sup(v),pl-6,Y(v))}
+  for(let v=0;v>=lo;v-=dv){cc.strokeStyle=TH.line;cc.beginPath();cc.moveTo(pl,Y(v));cc.lineTo(w-pr,Y(v));cc.stroke();cc.fillStyle=TH.muted;cc.textAlign='right';cc.fillText(v===0?'1 m':'10'+sup(v),pl-6,Y(v))}
   const xs=tMax<=30?5:tMax<=80?10:tMax<=200?25:50;
   cc.textAlign='center';cc.textBaseline='alphabetic';
-  for(let t=0;t<=tMax;t+=xs){cc.fillStyle='#b9aec8';cc.fillText(t+' s',Math.min(Math.max(X(t),pl+10),w-pr-14),h-4)}
-  cc.setLineDash([4,4]);cc.strokeStyle='rgba(255,122,92,.55)';cc.beginPath();cc.moveTo(pl,Y(-1));cc.lineTo(w-pr,Y(-1));cc.stroke();cc.setLineDash([]);
-  cc.fillStyle='#ff7a5c';cc.textAlign='left';cc.textBaseline='bottom';cc.fillText('fanned out',pl+4,Y(-1)-2);
+  for(let t=0;t<=tMax;t+=xs){cc.fillStyle=TH.muted;cc.fillText(t+' s',Math.min(Math.max(X(t),pl+10),w-pr-14),h-4)}
+  cc.setLineDash([4,4]);cc.strokeStyle=TH.accent;cc.globalAlpha=0.7;cc.beginPath();cc.moveTo(pl,Y(-1));cc.lineTo(w-pr,Y(-1));cc.stroke();cc.setLineDash([]);cc.globalAlpha=1;
+  cc.fillStyle=TH.accent;cc.textAlign='left';cc.textBaseline='bottom';cc.font='12px Inter,system-ui,sans-serif';cc.fillText('fanned out',pl+4,Y(-1)-2);
   if(samples.length>1){
-    const g=cc.createLinearGradient(pl,0,w-pr,0);g.addColorStop(0,'hsl(190 88% 64%)');g.addColorStop(1,'hsl(330 88% 66%)');
+    const l=TH.dark?62:36,g=cc.createLinearGradient(pl,0,w-pr,0);g.addColorStop(0,`hsl(130 80% ${l}%)`);g.addColorStop(1,`hsl(235 80% ${l+4}%)`);
     cc.strokeStyle=g;cc.lineWidth=2;cc.beginPath();
     samples.forEach((s,i)=>{const x=X(s[0]),y=Y(s[1]);if(i)cc.lineTo(x,y);else cc.moveTo(x,y)});cc.stroke();
   }
@@ -293,6 +401,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+/* ---- Controls ---- */
 const outs={n:v=>String(v),sp:v=>sci(10**v)+' rad',a1:v=>v.toFixed(0)+'°',a2:v=>v.toFixed(0)+'°',g:v=>v.toFixed(2)+' m/s²',spd:v=>v.toFixed(2)+'×',tr:v=>v?v+' frames':'Off'};
 const resets=['n','sp','a1','a2','g'];
 function sync(){for(const k in outs){$(k).value=P[k];$('o-'+k).textContent=outs[k](P[k])}}

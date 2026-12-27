@@ -2,7 +2,7 @@
 
 A hundred double pendulums released from almost the same angle, each a millionth of a radian apart. They swing as one for several seconds, then the tiny gap grows exponentially and they fan out into chaos.
 
-Open `index.html` in a browser, or visit the GitHub Pages site.
+Open `index.html` in a browser, or visit the GitHub Pages site. It uses the same theme, fonts and header as charlysotelo.github.io, and shares its saved light or dark theme.
 
 ## What you can do
 
